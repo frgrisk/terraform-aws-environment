@@ -3,11 +3,13 @@ locals {
 }
 
 module "spot_requests" {
-  source  = "frgrisk/ec2-spot/aws"
-  version = "~>0.7.0"
+  source  = "frgrisk/ec2-instance/aws"
+  version = "~>0.5.1"
   region  = var.region
 
   for_each = var.spot_requests
+
+  spot = true
 
   ami                  = each.value.ami
   hostname             = coalesce(each.value.hostname, "${each.key}-${var.tag_environment}.${var.route53_zone_name}")
