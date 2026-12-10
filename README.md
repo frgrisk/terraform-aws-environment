@@ -7,7 +7,7 @@ Terraform module to create a server environment in AWS. It provisions networking
 - Creates private and public subnets in every availability zone of the current region
 - Associates subnets with provided route tables
 - Optional security group allowing traffic between all instances in the environment
-- Deploys on‑demand and spot instances using the `frgrisk/ec2-instance` and `frgrisk/ec2-spot` modules
+- Deploys on‑demand and spot instances using the `frgrisk/ec2-instance` module
 - Creates forward and reverse Route53 records for all instances
 - Supports optional AWS Backup plans
 - Additional encrypted volumes can be attached to instances
@@ -82,6 +82,7 @@ module "environment" {
 | `placement_group` | `string` | no | Placement group for the instance |
 | `additional_tags` | `map(string)` | no | Extra tags to apply |
 | `subnet_type` | `string` | no | `public` or `private` subnet placement |
+| `disable_api_termination` | `bool` | no | Termination protection, on by default. On-demand instances only, since AWS doesn't allow it on spot instances |
 
 ### Backup object
 
