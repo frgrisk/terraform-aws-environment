@@ -128,10 +128,10 @@ backup = {
 | `public_subnets_by_az` | Map of public subnets by availability zone |
 | `intra_environment_security_group_id` | ID of the intra-environment security group |
 | `inter_environment_security_group_id` | DEPRECATED: ID of the intra-environment security group |
-| `private_ip_addresses_on_demand` | List of private IP addresses allocated to on-demand instances |
-| `private_ip_addresses_spot` | List of private IP addresses allocated to spot instances |
-| `instance_ids_on_demand` | List of instance IDs for on-demand instances |
-| `instance_ids_spot` | List of instance IDs for spot instances |
+| `private_ip_addresses_on_demand` | Map of private IP addresses allocated to on-demand instances, keyed by request name |
+| `private_ip_addresses_spot` | Map of private IP addresses allocated to spot instances, keyed by request name |
+| `instance_ids_on_demand` | Map of instance IDs for on-demand instances, keyed by request name |
+| `instance_ids_spot` | Map of instance IDs for spot instances, keyed by request name |
 | `reverse_dns_zone_name` | Reverse DNS zone name |
 | `reverse_dns_zone_id` | Reverse DNS zone ID |
 | `backup_vault_name` | Name of the backup vault |
