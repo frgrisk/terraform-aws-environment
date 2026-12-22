@@ -14,16 +14,17 @@ Terraform module to create a server environment in AWS. It provisions networking
 
 ## Requirements
 
-| Name | Version |
-|------|---------|
-| terraform | >= 1.0 |
-| aws | ~> 5.0 |
+| Name      | Version  |
+|-----------|----------|
+| terraform | >= 1.5.7 |
+| aws       | ~> 6.0   |
 
 ## Usage
 
 ```hcl
 module "environment" {
-  source = "github.com/FRG/terraform-aws-environment"
+  source  = "frgrisk/environment/aws"
+  version = "~> 0.12.0"
 
   tag_environment        = "prod"
   vpc_id                 = aws_vpc.main.id
@@ -50,7 +51,7 @@ module "environment" {
 |------|-------------|------|---------|
 | `spot_requests` | Map of spot requests to spot instance variables | `map(object(...))` | `{}` |
 | `on_demand_requests` | Map of on-demand requests to on-demand instance variables | `map(object(...))` | `{}` |
-| `backup` | Map of backup variables | `object({enabled=bool, schedule=string, retention=number})` | `{ enabled = false }` |
+| `backup` | Backup configuration (see [Backup object](#backup-object)) | `object({ enabled = bool, rules = map(object(...)) })` | `{ enabled = false }` |
 | `default_tags` | Default tags to apply to all resources | `map(string)` | `{}` |
 | `tag_environment` | The name of the environment to use in resource tagging | `string` | n/a |
 | `vpc_id` | The VPC to deploy into | `string` | n/a |
@@ -64,6 +65,7 @@ module "environment" {
 | `private_route_table_id` | Private route table ID to associate with new private subnets | `string` | n/a |
 | `encrypt_volumes` | Flag to enable encryption of volumes | `bool` | `true` |
 | `allow_intra_environment_traffic` | Automatically attach a security group to instances to allow intra-environment traffic | `bool` | `true` |
+| `region` | The AWS region to deploy into | `string` | `null` |
 
 ### Instance request object
 
@@ -86,11 +88,33 @@ module "environment" {
 
 ### Backup object
 
+A single backup plan can contain multiple rules, keyed by rule name.
+
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `enabled` | `bool` | yes | Whether to enable backups |
-| `schedule` | `string` | when `enabled` | Cron schedule for the backup plan |
-| `retention` | `number` | when `enabled` | Number of days to keep backups |
+| `rules` | `map(object)` | when `enabled` | Map of backup rules keyed by rule name. Must contain at least one entry when `enabled = true`, and must be empty when `enabled = false`. |
+
+Each entry in `rules` supports:
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schedule` | `string` | yes | Cron schedule for the rule |
+| `retention` | `number` | yes | Number of days to keep backups |
+| `completion_window` | `number` | no | Number of minutes before a backup job is canceled if not completed |
+
+```hcl
+backup = {
+  enabled = true
+  rules = {
+    "daily-30-day-retention" = {
+      schedule          = "cron(0 5 * * ? *)"
+      retention         = 30
+      completion_window = 180 # optional
+    }
+  }
+}
+```
 
 ## Outputs
 
@@ -104,12 +128,18 @@ module "environment" {
 | `public_subnets_by_az` | Map of public subnets by availability zone |
 | `intra_environment_security_group_id` | ID of the intra-environment security group |
 | `inter_environment_security_group_id` | DEPRECATED: ID of the intra-environment security group |
-| `private_ip_addresses_on_demand` | List of private IP addresses allocated to on-demand instances |
-| `private_ip_addresses_spot` | List of private IP addresses allocated to spot instances |
-| `instance_ids_on_demand` | List of instance IDs for on-demand instances |
-| `instance_ids_spot` | List of instance IDs for spot instances |
+| `private_ip_addresses_on_demand` | Map of private IP addresses allocated to on-demand instances, keyed by request name |
+| `private_ip_addresses_spot` | Map of private IP addresses allocated to spot instances, keyed by request name |
+| `instance_ids_on_demand` | Map of instance IDs for on-demand instances, keyed by request name |
+| `instance_ids_spot` | Map of instance IDs for spot instances, keyed by request name |
 | `reverse_dns_zone_name` | Reverse DNS zone name |
 | `reverse_dns_zone_id` | Reverse DNS zone ID |
+| `backup_vault_name` | Name of the backup vault |
+| `backup_vault_arn` | ARN of the backup vault |
+| `backup_plan_id` | ID of the backup plan |
+| `backup_plan_arn` | ARN of the backup plan |
+| `backup_role_name` | Name of the IAM role used by AWS Backup |
+| `backup_role_arn` | ARN of the IAM role used by AWS Backup |
 
 ## License
 
