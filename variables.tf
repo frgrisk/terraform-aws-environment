@@ -34,6 +34,7 @@ variable "on_demand_requests" {
     placement_group             = optional(string)
     additional_tags             = optional(map(string))
     subnet_type                 = optional(string)
+    disable_api_termination     = optional(bool)
   }))
   default = {}
 }

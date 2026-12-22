@@ -1,6 +1,6 @@
 module "on_demand_requests" {
   source  = "frgrisk/ec2-instance/aws"
-  version = "~>0.5.0"
+  version = "~>0.5.1"
   region  = var.region
 
   for_each = var.on_demand_requests
@@ -25,6 +25,7 @@ module "on_demand_requests" {
   additional_tags    = merge(var.default_tags, each.value.additional_tags)
 
   user_data_replace_on_change = coalesce(each.value.user_data_replace_on_change, true)
+  disable_api_termination     = coalesce(each.value.disable_api_termination, true)
 }
 
 resource "aws_eip" "on_demand_requests" {
