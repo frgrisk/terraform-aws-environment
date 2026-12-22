@@ -23,7 +23,8 @@ Terraform module to create a server environment in AWS. It provisions networking
 
 ```hcl
 module "environment" {
-  source = "github.com/FRG/terraform-aws-environment"
+  source  = "frgrisk/environment/aws"
+  version = "~> 0.12.0"
 
   tag_environment        = "prod"
   vpc_id                 = aws_vpc.main.id
